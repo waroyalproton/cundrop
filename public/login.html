@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登录 · CunDrop</title>
+<title>登录 · WaroyalDrive</title>
 <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/logo.png">
 </head>
 <body class="auth-body">
 <div class="blob blob-1"></div>
 <div class="blob blob-2"></div>
 <div class="auth-card">
-  <div class="logo"><span class="logo-mark">◈</span> CunDrop</div>
-  <p class="auth-sub">你的私人云盘 · Cloudflare R2 驱动</p>
+  <div class="logo"><img src="/logo.png" alt="WaroyalDrive">WaroyalDrive</div>
+  <p class="auth-sub">你的私人云盘</p>
   <div id="errBox" class="alert error hidden"></div>
   <form id="loginForm">
     <input type="password" id="password" placeholder="输入访问密码" autofocus required>
     <button type="submit" class="btn primary btn-block">进入</button>
   </form>
+    <div class="powered">Powered by <b>Waroyal</b></div>
 </div>
 <script>
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
