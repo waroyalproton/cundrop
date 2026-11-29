@@ -1,5 +1,5 @@
--- CunDrop D1 数据库结构
--- 初始化: wrangler d1 execute cundrop --file=./schema.sql
+-- WaroyalDrive 数据库结构
+-- 初始化: wrangler d1 execute dropbox-db --file=./schema.sql
 
 CREATE TABLE IF NOT EXISTS files (
   id         TEXT PRIMARY KEY,              -- UUID, 也是 R2 对象名的一部分
