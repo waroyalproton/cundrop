@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CunDrop · 私人云盘</title>
+<title>WaroyalDrive · 私人云盘</title>
 <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/logo.png">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="logo-mark">◈</span> CunDrop</div>
+    <div class="logo"><img src="/logo.png" alt="WaroyalDrive">WaroyalDrive</div>
     <nav>
       <button class="nav-item active" data-view="files">📁 文件库</button>
       <button class="nav-item" data-view="shares">🔗 分享管理</button>
@@ -20,6 +21,7 @@
       <div class="storage-bar"><i id="storageBar" style="width:0%"></i></div>
       <div class="storage-text" id="storageText">—</div>
       <a class="logout" href="/api/logout">退出登录</a>
+      <div class="side-powered">Powered by Waroyal</div>
     </div>
   </aside>
 
@@ -35,7 +37,7 @@
       <div id="dropzone" class="dropzone">
         <div class="dz-icon">⤴</div>
         <div>把文件拖到这里，或 <span class="link">点击选择</span></div>
-        <div class="dz-hint">直传 Cloudflare R2 · 单文件最大 5GB · 进度实时显示</div>
+        <div class="dz-hint">单文件最大 5GB · 进度实时显示</div>
       </div>
       <div id="uploadList"></div>
       <div id="fileList" class="file-list"></div>
@@ -57,10 +59,10 @@
       <div class="card">
         <h3>使用说明</h3>
         <ol class="help">
-          <li>上传的文件经预签名 URL 直传 R2，不经过 Worker 中转。</li>
+          <li>上传的文件通过加密通道直接上传，不经过服务器中转。</li>
           <li>分享链接形如 <code>/f/xxxx</code>，可设有效期、访问密码与查看次数。</li>
           <li>视频分享页支持在线播放（可拖进度，Range 分片）。</li>
-          <li>登录密码在 Cloudflare 后台 Secrets 里修改（<code>ADMIN_PASSWORD</code>）。</li>
+          <li>登录密码在后台管理中修改（<code>ADMIN_PASSWORD</code>）。</li>
         </ol>
       </div>
     </section>
