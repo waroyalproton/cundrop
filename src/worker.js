@@ -554,7 +554,7 @@ export default {
       return handleShare(request, env, url);
     }
 
-        要登录的 API
+        // 需要登录的 API
     if (path.startsWith('/api/')) {
       if (!(await isAuthed(request, env))) return err('未登录', 401);
       if (path === '/api/files' && request.method === 'GET') return apiFiles(request, env, url);
