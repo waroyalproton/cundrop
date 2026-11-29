@@ -1,17 +1,17 @@
 /**
- * CunDrop — 基于 Cloudflare Workers + R2 + D1 的个人网盘/图床
+ * WaroyalDrive — 个人网盘/图床
  *
  * 架构:
  * - 前端: public/ 静态资源 (Workers Static Assets, run_worker_first)
- * - 文件存储: R2 — 浏览器经预签名 PUT URL 直传, 不经过 Worker 中转
+ * - 文件存储: 对象存储 — 浏览器经预签名 PUT URL 直传, 不经过服务器中转
  * - 元数据: D1 — 经 REST API 访问, 不使用原生绑定
  * - 鉴权: 单密码登录, HMAC 会话 Cookie
- * - 部署: 推送到 GitHub 即由 Cloudflare 自动部署 (Workers Git 集成)
+ * - 部署: 推送到 GitHub 即自动部署 (Git 集成)
  *
  * 需要的绑定与变量 (见 wrangler.toml):
- *   R2  -> R2 bucket 绑定
+ *   存储 -> 对象存储桶绑定
  *   ASSETS -> 静态资源绑定
- * Secrets (全部在 Cloudflare 后台设置, 不进公开仓库):
+ * Secrets (全部在后台设置, 不进公开仓库):
  *   ADMIN_PASSWORD / SESSION_SECRET /
  *   CF_ACCOUNT_ID / D1_DATABASE_ID / D1_API_TOKEN /
  *   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY
@@ -19,10 +19,10 @@
  */
 import { AwsClient } from 'aws4fetch';
 
-const COOKIE_NAME = 'cundrop_session';
+const COOKIE_NAME = 'waroyaldrive_session';
 const SESSION_TTL = 30 * 24 * 3600; // 会话有效期 30 天
 const UPLOAD_URL_TTL = 3600; // 预签名上传 URL 有效期 1 小时
-const MAX_UPLOAD_SIZE = 5 * 1024 * 1024 * 1024; // R2 单次 PUT 上限 5GB
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024 * 1024; // 单次 PUT 上限 5GB
 
 /* ---------------- D1 (经 REST API 访问) ---------------- */
 // 不使用 D1 原生绑定: database_id / account_id / API Token 全部放在 Secrets 里,
@@ -149,14 +149,14 @@ function serveAsset(env, request, url, path) {
   return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
 }
 
-/* ---------------- R2 预签名上传 URL ---------------- */
+/* ---------------- 预签名上传 URL ---------------- */
 
 async function presignedUploadUrl(env, r2Key) {
   const client = new AwsClient({
     accessKeyId: env.R2_ACCESS_KEY_ID,
     secretAccessKey: env.R2_SECRET_ACCESS_KEY,
     service: 's3',
-    region: 'auto', // R2 固定用 auto
+    region: 'auto', // 固定用 auto
   });
   const url = new URL(
     `https://${env.CF_ACCOUNT_ID}.r2.cloudflarestorage.com/${env.R2_BUCKET}/${r2Key}`
@@ -226,7 +226,7 @@ async function apiUploadUrl(request, env) {
   try {
     uploadUrl = await presignedUploadUrl(env, r2Key);
   } catch (e) {
-    return err('生成上传地址失败: ' + (e.message || '请检查 R2 相关 Secrets'), 500);
+    return err('生成上传地址失败: ' + (e.message || '请检查存储相关 Secrets'), 500);
   }
   return json({ id, r2_key: r2Key, upload_url: uploadUrl, expires_in: UPLOAD_URL_TTL });
 }
@@ -245,14 +245,14 @@ async function apiComplete(request, env) {
   const mime = String(body.mime || 'application/octet-stream').slice(0, 127);
   if (!id || r2Key !== `f/${id}` || !name) return err('参数无效', 400);
 
-  // 确认 R2 上确实有这个对象，防止“假完成”
+  // 确认存储上确实有这个对象，防止“假完成”
   let head;
   try {
     head = await env.R2.head(r2Key);
   } catch {
-    return err('读取 R2 失败', 500);
+    return err('读取文件失败', 500);
   }
-  if (!head) return err('R2 中找不到该文件，上传可能未成功', 400);
+  if (!head) return err('找不到该文件，上传可能未成功', 400);
 
   const now = Date.now();
   await d1Run(
@@ -271,7 +271,7 @@ async function apiDeleteFile(request, env, url) {
   try {
     await env.R2.delete(file.r2_key);
   } catch {
-    return err('删除 R2 对象失败', 500);
+    return err('删除文件失败', 500);
   }
   await d1Run(env, 'DELETE FROM shares WHERE file_id = ?', [id]);
   await d1Run(env, 'DELETE FROM files WHERE id = ?', [id]);
@@ -287,7 +287,7 @@ async function apiStats(env) {
   return json({ count: row.n || 0, bytes: row.s || 0, shares: shares.n || 0 });
 }
 
-/* 自检: 每个 Secret 是否存在 + D1/R2 连接是否正常 (只返回布尔值, 不泄露值) */
+/* 自检: 每个 Secret 是否存在 + 数据库/存储连接是否正常 (只返回布尔值, 不泄露值) */
 async function apiHealth(env) {
   const names = [
     'ADMIN_PASSWORD',
