@@ -1,4 +1,4 @@
-/* CunDrop · 深色高级感 UI */
+/* WaroyalDrive · 深色高级感 UI */
 :root {
   --bg: #0a0e17;
   --bg2: #0d1320;
@@ -54,12 +54,17 @@ label { display: block; font-size: 13px; color: var(--muted); margin-top: 14px; 
   border-radius: 10px; padding: 11px 15px; font-size: 14px; margin-bottom: 16px;
 }
 .alert.error { background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.35); color: #fca5a5; }
-.logo { font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
 .logo-mark {
   background: var(--grad); -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; margin-right: 4px;
 }
-.logo.small { font-size: 14px; color: var(--muted); text-align: center; margin-top: 22px; font-weight: 400; }
+.logo.small { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--muted); text-align: center; margin-top: 22px; font-weight: 400; }
+.logo img { width: 34px; height: 34px; border-radius: 9px; }
+.logo.small img { width: 20px; height: 20px; border-radius: 5px; }
+.powered { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; letter-spacing: .4px; }
+.powered b { color: #a5b4fc; font-weight: 600; }
+.side-powered { font-size: 11px; color: var(--muted); margin-top: 14px; }
 
 /* ---------- 登录 / 分享 ---------- */
 .auth-body, .share-body {
