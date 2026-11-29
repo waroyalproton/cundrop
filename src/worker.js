@@ -554,11 +554,7 @@ export default {
       return handleShare(request, env, url);
     }
 
-        // 临时公开自检 (查完删除): 只返回每个 Secret 是否存在, 不返回任何值
-    if (path === '/api/public-health' && request.method === 'GET') {
-      return apiHealth(env);
-    }
-    // 需要登录的 API
+        要登录的 API
     if (path.startsWith('/api/')) {
       if (!(await isAuthed(request, env))) return err('未登录', 401);
       if (path === '/api/files' && request.method === 'GET') return apiFiles(request, env, url);
