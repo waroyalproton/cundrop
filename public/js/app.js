@@ -1,4 +1,4 @@
-/* CunDrop 面板逻辑 (Cloudflare Workers 版) */
+/* WaroyalDrive 面板逻辑 */
 const $ = (s) => document.querySelector(s);
 let FILES = [], SHARES = [];
 
@@ -79,13 +79,13 @@ $("#search").addEventListener("input", () => {
 });
 
 async function delFile(id) {
-  if (!confirm("确定删除这个文件吗？R2 上的源文件也会一起删除。")) return;
+  if (!confirm("确定删除这个文件吗？源文件也会一起删除。")) return;
   await api("/api/files?id=" + encodeURIComponent(id), { method: "DELETE" });
   toast("已删除");
   loadFiles();
 }
 
-/* ---------- 上传（预签名 URL 直传 R2，带进度） ---------- */
+/* ---------- 上传（预签名 URL 直传，带进度） ---------- */
 const dz = $("#dropzone"), fi = $("#fileInput");
 $("#uploadBtn").onclick = () => fi.click();
 dz.onclick = () => fi.click();
@@ -110,7 +110,7 @@ function uploadOne(file) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: file.name, size: file.size, mime: file.type || "application/octet-stream" }),
     });
-    // 2. 浏览器直传 R2（不经过 Worker）
+    // 2. 浏览器直传对象存储（不经过服务器）
     await new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("PUT", init.upload_url);
@@ -120,7 +120,7 @@ function uploadOne(file) {
           bar.style.width = p + "%"; pct.textContent = p + "%";
         }
       };
-      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("R2 返回 " + xhr.status)));
+      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("上传失败（" + xhr.status + ")")));
       xhr.onerror = () => reject(new Error("网络错误"));
       xhr.send(file);
     });
@@ -214,11 +214,11 @@ async function loadSysinfo() {
   const labels = {
     ADMIN_PASSWORD: "登录密码",
     SESSION_SECRET: "会话密钥",
-    CF_ACCOUNT_ID: "Cloudflare 账户 ID",
-    D1_DATABASE_ID: "D1 数据库 ID",
+    CF_ACCOUNT_ID: "账户 ID",
+    D1_DATABASE_ID: "数据库 ID",
     D1_API_TOKEN: "D1 API Token",
-    R2_ACCESS_KEY_ID: "R2 Key ID",
-    R2_SECRET_ACCESS_KEY: "R2 Secret",
+    R2_ACCESS_KEY_ID: "存储 Key ID",
+    R2_SECRET_ACCESS_KEY: "存储 Secret",
   };
   try {
     const h = await api("/api/health");
@@ -226,8 +226,8 @@ async function loadSysinfo() {
     for (const [k, label] of Object.entries(labels)) {
       html += `<div class="health-row">${h.secrets[k] ? "✅" : "❌"} ${label} <code>${k}</code></div>`;
     }
-    html += `<div class="health-row">${h.d1.ok ? "✅" : "❌"} D1 数据库连接${h.d1.ok ? "" : "——" + esc(h.d1.error)}</div>`;
-    html += `<div class="health-row">${h.r2.ok ? "✅" : "❌"} R2 存储桶连接${h.r2.ok ? "" : "——" + esc(h.r2.error)}</div>`;
+    html += `<div class="health-row">${h.d1.ok ? "✅" : "❌"} 数据库连接${h.d1.ok ? "" : "——" + esc(h.d1.error)}</div>`;
+    html += `<div class="health-row">${h.r2.ok ? "✅" : "❌"} 存储桶连接${h.r2.ok ? "" : "——" + esc(h.r2.error)}</div>`;
     box.innerHTML = html;
   } catch (e) {
     box.textContent = "❌ " + e.message;
